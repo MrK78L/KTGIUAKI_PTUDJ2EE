@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm/Sửa Học phần - Course Registration</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/home">
+                <i class="fas fa-book-open"></i> Course Registration System
+            </a>
+            <div class="ms-auto">
+                <form action="/logout" method="post" class="d-inline">
+                    <button class="btn btn-outline-light btn-sm" type="submit"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-book"></i>
+                            <span th:if="${courseDTO.id == null}"> Thêm học phần mới</span>
+                            <span th:unless="${courseDTO.id == null}"> Chỉnh sửa học phần</span>
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <form th:action="${courseDTO.id == null} ? @{/admin/courses/create} : @{/admin/courses/edit/{id}(id=${courseDTO.id})}" 
+                              method="post" th:object="${courseDTO}" enctype="multipart/form-data">
+                            
+                            <div class="mb-3">
+                                <label for="name" class="form-label"><i class="fas fa-book"></i> Tên học phần</label>
+                                <input type="text" id="name" name="name" class="form-control" th:field="*{name}" required>
+                                <small class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="credits" class="form-label"><i class="fas fa-star"></i> Số tín chỉ</label>
+                                <input type="number" id="credits" name="credits" class="form-control" th:field="*{credits}" required>
+                                <small class="text-danger" th:if="${#fields.hasErrors('credits')}" th:errors="*{credits}"></small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="lecturer" class="form-label"><i class="fas fa-user"></i> Giảng viên</label>
+                                <input type="text" id="lecturer" name="lecturer" class="form-control" th:field="*{lecturer}" required>
+                                <small class="text-danger" th:if="${#fields.hasErrors('lecturer')}" th:errors="*{lecturer}"></small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="categoryId" class="form-label"><i class="fas fa-list"></i> Danh mục</label>
+                                <select id="categoryId" name="categoryId" class="form-select" th:field="*{categoryId}" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label"><i class="fas fa-align-left"></i> Mô tả</label>
+                                <textarea id="description" name="description" class="form-control" rows="4" th:field="*{description}"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="image" class="form-label"><i class="fas fa-image"></i> Hình ảnh (URL hoặc Base64)</label>
+                                <textarea id="image" name="image" class="form-control" rows="3" th:field="*{image}" placeholder="Dán URL hình ảnh hoặc base64"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="maxStudents" class="form-label"><i class="fas fa-users"></i> Số sinh viên tối đa</label>
+                                <input type="number" id="maxStudents" name="maxStudents" class="form-control" th:field="*{maxStudents}" value="50">
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Lưu
+                                </button>
+                                <a href="/admin/courses" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Quay lại
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

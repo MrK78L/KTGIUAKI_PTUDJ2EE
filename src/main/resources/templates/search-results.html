@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả tìm kiếm - Course Registration</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/home">
+                <i class="fas fa-book-open"></i> Course Registration System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/home"><i class="fas fa-home"></i> Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/my-courses"><i class="fas fa-graduation-cap"></i> Khóa học của tôi</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mb-4">
+                    <i class="fas fa-search"></i> Kết quả tìm kiếm: <strong th:text="${keyword}"></strong>
+                </h1>
+
+                <div th:if="${courses.isEmpty()}" class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle"></i> Không tìm thấy học phần nào với từ khóa: <strong th:text="${keyword}"></strong>
+                </div>
+
+                <div th:unless="${courses.isEmpty()}" class="row g-4">
+                    <div th:each="course : ${courses.content}" class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 course-card">
+                            <div class="course-image">
+                                <img th:if="${course.image}" 
+                                     th:src="${course.image}" 
+                                     class="card-img-top" 
+                                     alt="Course Image"
+                                     style="height: 200px; object-fit: cover;">
+                                <img th:unless="${course.image}" 
+                                     src="https://via.placeholder.com/300x200?text=No+Image" 
+                                     class="card-img-top" 
+                                     alt="No Image">
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title" th:text="${course.name}"></h5>
+                                <p class="card-text small text-muted" th:text="${course.description}"></p>
+                                
+                                <div class="course-info">
+                                    <p class="mb-2">
+                                        <i class="fas fa-user"></i>
+                                        <strong>Giảng viên:</strong> <span th:text="${course.lecturer}"></span>
+                                    </p>
+                                    <p class="mb-2">
+                                        <i class="fas fa-book"></i>
+                                        <strong>Tín chỉ:</strong> <span th:text="${course.credits}"></span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div th:if="${course.isAvailable()}">
+                                    <form th:action="@{/enroll/course/{id}(id=${course.id})}" method="post">
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                                            <i class="fas fa-check"></i> Đăng ký
+                                        </button>
+                                    </form>
+                                </div>
+                                <div th:unless="${course.isAvailable()}">
+                                    <button class="btn btn-secondary btn-sm w-100" disabled>
+                                        <i class="fas fa-ban"></i> Hết chỗ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link" th:href="@{/search(keyword=${keyword}, page=${currentPage - 1})}">
+                                <i class="fas fa-chevron-left"></i> Trước
+                            </a>
+                        </li>
+                        <li class="page-item active">
+                            <span class="page-link" th:text="${currentPage + 1}"></span>
+                        </li>
+                        <li class="page-item" th:classappend="${courses.last} ? 'disabled'">
+                            <a class="page-link" th:href="@{/search(keyword=${keyword}, page=${currentPage + 1})}">
+                                Sau <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
